@@ -1,0 +1,395 @@
+---
+title: "AH Dissertation CCA Market Analysis"
+author: "Elizabeth Gillett"
+format: html
+editor: visual
+---
+
+```{r setup}
+# load packages 
+library(tidyverse)
+library(scales)
+library(dplyr)
+library(broom)
+library(readr)
+
+# import dataset 
+ah_diss <- read_csv("ah_diss.csv")
+```
+
+```{r clean for means}
+# clean data for means 
+means <- ah_diss %>%
+  group_by(artist, year) %>%
+  summarise(mean_price = mean(hammer, na.rm = TRUE), .groups = "drop") %>%
+  filter(year >= 2006) %>%
+  complete(artist, year = seq(min(year), max(year), by = 1))
+```
+
+```{r graph means over time}
+# build line graph for means
+ggplot(means, aes(x = year, y = mean_price, colour = artist)) +
+  geom_line(linewidth = 1.2, na.rm = TRUE) +
+  geom_point(size = 2.5, na.rm = TRUE) +
+
+  scale_colour_manual(
+    name = "Artist",
+    values = c(
+      "yue" = "#D62828",
+      "zeng" = "#3B9AB2",
+      "zhang" = "#EBCC2A"
+    ),
+    labels = c(
+      "yue" = "Yue Minjun",
+      "zeng" = "Zeng Fanzhi",
+      "zhang" = "Zhang Xiaogang"
+    )
+  ) +
+
+  scale_x_continuous(
+    breaks = seq(2006, 2024, by = 2)
+  ) +
+
+  scale_y_continuous(
+    labels = scales::label_number(scale = 1e-6, suffix = "m"), 
+    breaks = seq(
+      0, 
+      ceiling(max(means$mean_price, na.rm = TRUE) / 1e6) * 1e6,
+      by = 0.2e6
+    )
+  ) +
+
+  labs(
+    title = "Mean Hammer Prices for Works\nby Yue Minjun, Zeng Fanzhi, and Zhang Xiaogang",
+    subtitle = "For oil-on-canvas works sold at London and New York auctions, 2006–2024.",
+    x = "Year",
+    y = "Mean Hammer Price (GBP)"
+  ) +
+
+  theme_minimal() +
+  theme(
+    text = element_text(family = "Times New Roman", colour = "black"),
+    axis.text = element_text(colour = "black", face = "bold", size = 10),
+    axis.title = element_text(size = 12, face = "bold"),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14, margin = margin(b = 8)),
+    plot.subtitle = element_text(hjust = 0.5, size = 12, margin = margin(b = 10)),
+    legend.title = element_text(face = "bold", size = 12),
+    legend.text = element_text(size = 11),
+    panel.grid.major = element_line(color = "#E5DED3"),
+    panel.grid.minor = element_line(color = "#F2EDE4")
+  )
+```
+
+```{r clean for records}
+# clean data for records
+records <- ah_diss %>%
+  group_by(artist, year) %>%
+  summarise(record_price = max(hammer, na.rm = TRUE), .groups = "drop") %>%
+  filter(year >= 2006) %>%
+  complete(artist, year = seq(min(year), max(year), by = 1))
+```
+
+```{r graph record}
+# build line graph for records 
+ggplot(records, aes(x = year, y = record_price, colour = artist)) +
+  geom_line(linewidth = 1.2, na.rm = TRUE) +
+  geom_point(size = 2.5, na.rm = TRUE) +
+
+  scale_colour_manual(
+    name = "Artist",
+    values = c(
+      "yue" = "#D62828",
+      "zeng" = "#3B9AB2",
+      "zhang" = "#EBCC2A"
+    ),
+    labels = c(
+      "yue" = "Yue Minjun",
+      "zeng" = "Zeng Fanzhi",
+      "zhang" = "Zhang Xiaogang"
+    )
+  ) +
+
+  scale_x_continuous(
+    breaks = seq(2006, 2024, by = 2)
+  ) +
+
+  scale_y_continuous(
+    labels = scales::label_number(scale = 1e-6, suffix = "m"), 
+    breaks = seq(
+      0, 3.2e6, by = 0.4e6),
+    limits = c(0, 3.2e6)
+  ) +
+
+  labs(
+    title = "Record Hammer Prices for Works\nby Yue Minjun, Zeng Fanzhi, and Zhang Xiaogang",
+    subtitle = "For oil-on-canvas works sold at London and New York auctions, 2006–2024.",
+    x = "Year",
+    y = "Hammer Price (GBP)"
+  ) +
+
+  theme_minimal() +
+  theme(
+    text = element_text(family = "Times New Roman", colour = "black"),
+    axis.text = element_text(colour = "black", face = "bold"),
+    axis.title = element_text(size = 12, face = "bold"),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14, margin = margin(b = 8)),
+    plot.subtitle = element_text(hjust = 0.5, size = 12, margin = margin(b = 10)),
+    legend.title = element_text(face = "bold", size = 12),
+    legend.text = element_text(size = 11),
+    panel.grid.major = element_line(color = "#E5DED3"),
+    panel.grid.minor = element_line(color = "#F2EDE4")
+  )
+```
+
+```{r clean data for volume}
+# clean data for volume
+volume_data <- ah_diss %>%
+  group_by(artist, year) %>%
+  summarise(volume = n(), .groups = "drop") %>%
+  filter(year >= 2006)
+```
+
+```{r graph for volume}
+# build line graph for volume
+ggplot(volume_data, aes(x = year, y = volume, colour = artist)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2.5) +
+  scale_colour_manual(
+    name = "Artist",
+    values = c(
+      "yue" = "#D62828",
+      "zeng" = "#3B9AB2",
+      "zhang" = "#EBCC2A"
+    ),
+    labels = c(
+      "yue" = "Yue Minjun",
+      "zeng" = "Zeng Fanzhi",
+      "zhang" = "Zhang Xiaogang"
+    )
+  ) +
+  scale_x_continuous(
+    breaks = seq(2006, 2024, by = 2)
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 40, by = 4),
+    limits = c(0, 40)
+  ) +
+  labs(
+    title = "Volume of Works Sold per Year\nby Yue Minjun, Zeng Fanzhi, and Zhang Xiaogang",
+    subtitle = "For oil-on-canvas works sold at London and New York auctions, 2006–2024.",
+    x = "Year",
+    y = "Number of Works Sold"
+  ) +
+  theme_minimal() +
+  theme(
+    text = element_text(family = "Times New Roman", colour = "black"),
+    axis.text = element_text(colour = "black", size = 10, face = "bold"),
+    axis.title = element_text(colour = "black", size = 12, face = "bold"),
+    plot.title = element_text(
+      colour = "black",
+      size = 14,
+      hjust = 0.5,
+      face = "bold",
+      margin = margin(b = 8)
+    ),
+    plot.subtitle = element_text(
+      colour = "black",
+      size = 12,
+      hjust = 0.5
+    ),
+    legend.title = element_text(colour = "black", size = 12, face = "bold"),
+    legend.text = element_text(colour = "black", size = 11),
+    legend.position = "right",
+    panel.grid.major = element_line(color = "#E5DED3"),
+    panel.grid.minor = element_line(color = "#F2EDE4")
+  )
+```
+
+```{r clean for ols}
+# clean data for ols
+clean_ols <- ah_diss %>%
+  group_by(artist) %>%
+  filter(year >= 2006)
+```
+
+```{r run OLS}
+# run OLS for artists individually 
+models <- clean_ols %>%
+  group_map(~ lm(hammer ~ year, data = .x))
+
+# view OLS results 
+lapply(models, summary)
+```
+
+```{r graph OLS}
+# build graph for OLS
+ggplot(clean_ols, aes(x = year, y = hammer, colour = artist)) +
+  geom_point(
+    alpha = 0.45,
+    size = 2.2,
+    position = position_jitter(width = 0.18, height = 0)
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    linewidth = 1.3
+  ) +
+  
+  facet_wrap(
+    ~ artist,
+    ncol = 1,
+    labeller = as_labeller(c(
+      "yue" = "Yue Minjun",
+      "zeng" = "Zeng Fanzhi",
+      "zhang" = "Zhang Xiaogang"
+    ))
+  ) +
+  
+  scale_colour_manual(
+    values = c(
+      "yue" = "#D62828",
+      "zeng" = "#3B9AB2",
+      "zhang" = "#EBCC2A"
+    )
+  ) +
+  
+  scale_x_continuous(
+    breaks = seq(2006, 2024, by = 2)
+  ) +
+  
+  scale_y_log10(
+    breaks = c(2e5, 1e6, 3e6),
+    labels = c("0.2m", "1m", "3m")
+  ) +
+  
+  labs(
+    title = "Ordinary Least Squares Regression of Hammer Price on Year",
+    subtitle = "For oil-on-canvas works sold at London and New York auctions, 2006–2024.",
+    x = "Year",
+    y = "Hammer Price (GBP)"
+  ) +
+  
+  theme_minimal(base_size = 12) +
+  theme(
+    text = element_text(family = "Times New Roman", colour = "black"),
+    axis.text = element_text(colour = "black", face = "bold", size = 10),
+    axis.title = element_text(size = 12, face = "bold"),
+    plot.title = element_text(
+      hjust = 0.5, face = "bold", size = 14,
+      margin = margin(b = 8)
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5, size = 12,
+      margin = margin(b = 14)
+    ),
+    strip.text = element_text(face = "bold", size = 12, colour = "black"),
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_line(color = "#E5DED3", linewidth = 0.35),
+    panel.grid.major.x = element_line(color = "#E5DED3", linewidth = 0.35),
+    panel.spacing = unit(1.4, "lines")
+  )
+```
+
+```{r clean for hedonic}
+# clean data for pooled hedonic regression
+cleanh <- ah_diss %>%
+  mutate(
+    artist = factor(artist),
+    year = as.numeric(year)
+  ) %>%
+   filter(year >= 2006)
+```
+
+```{r run hedonic}
+# run pooled hedonic regression 
+model_hedonic <- lm(
+  log(hammer) ~ year * artist +
+    log(height_cm * width_cm) +
+    factor(house) +
+    factor(location) +
+    factor(day_evening) +
+    factor(sale_type),
+  data = cleanh
+)
+
+# view results
+hedonic_results <- tidy(model_hedonic)
+```
+
+```{r clean for hedonic graph}
+# clean data for hedonic graph 
+pred_data <- cleanh %>%
+  group_by(artist, year) %>%
+  summarise(
+    height_cm = mean(height_cm, na.rm = TRUE),
+    width_cm  = mean(width_cm, na.rm = TRUE),
+    house     = names(sort(table(house), decreasing = TRUE))[1],
+    location  = names(sort(table(location), decreasing = TRUE))[1],
+    day_evening = names(sort(table(day_evening), decreasing = TRUE))[1],
+    sale_type   = names(sort(table(sale_type), decreasing = TRUE))[1],
+    .groups = "drop"
+  )
+
+# predicted log prices → convert back to GBP
+pred_data$pred_log <- predict(model_hedonic, newdata = pred_data)
+pred_data$pred_price <- exp(pred_data$pred_log)
+```
+
+```{r graph hedonic}
+# build graph for hedonic regression 
+ggplot(pred_data, aes(x = year, y = pred_price, colour = artist)) +
+  
+  geom_line(linewidth = 1.4) +
+  geom_point(size = 2.5) +
+  
+  facet_wrap(~ artist, ncol = 1,
+             labeller = as_labeller(c(
+               "yue" = "Yue Minjun",
+               "zeng" = "Zeng Fanzhi",
+               "zhang" = "Zhang Xiaogang"
+             ))) +
+  
+  scale_colour_manual(
+    values = c(
+      "yue" = "#D62828",
+      "zeng" = "#3B9AB2",
+      "zhang" = "#EBCC2A"
+    )
+  ) +
+  
+  scale_y_continuous(
+    labels = label_number(scale = 1e-6, suffix = "m")
+  ) +
+  
+  scale_x_continuous(
+    breaks = seq(min(pred_data$year), max(pred_data$year), by = 2)
+  ) +
+  
+  labs(
+    title = "Hedonic Price Trajectories by Artist (Controlled)",
+    x = "Year",
+    y = "Predicted Hammer Price (GBP)",
+    colour = "Artist"
+  ) +
+    theme_minimal(base_size = 12) +
+  theme(
+    text = element_text(family = "Times New Roman", colour = "black"),
+    axis.text = element_text(colour = "black", face = "bold", size = 10),
+    axis.title = element_text(size = 12, face = "bold"),
+    plot.title = element_text(
+      hjust = 0.5, face = "bold", size = 14,
+      margin = margin(b = 8)
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5, size = 12,
+      margin = margin(b = 14)
+    ),
+    strip.text = element_text(face = "bold", size = 12, colour = "black"),
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_line(color = "#E5DED3", linewidth = 0.35),
+    panel.grid.major.x = element_line(color = "#E5DED3", linewidth = 0.35),
+    panel.spacing = unit(1.4, "lines")
+  )
+```
